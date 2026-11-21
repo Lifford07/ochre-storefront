@@ -1,50 +1,51 @@
 import Link from "next/link"
-import { HouseImage } from "@/components/brand/picture"
+import { HouseImage, RevealHouseImages } from "@/components/brand/picture"
 import { HouseLockup } from "@/components/brand/lockup"
 import { PrototypeGate } from "@/components/shell/prototype-gate"
 import { SiteFooter, SiteHeader } from "@/components/shell/site-chrome"
 
 const hang = [
   {
-    name: "fela",
-    href: "/collection/fela-the-goat",
-    title: "Fela the Goat",
-    meta: "SJ · 2026 · Real glass · 30 × 30 cm · Edition of 20",
-    alt: "Fela the Goat, an existing Ochré work: a black and white portrait with the word FELA.",
-    width: 960,
-    height: 895,
-    widths: [480, 960],
+    name: "imole",
+    href: "/collection/imole-mi",
+    title: "Ìmọ́lẹ̀ Mi (My Light)",
+    meta: "SJ · 2026 · Real glass from £320 · Canvas from £280",
+    alt: "Ìmọ́lẹ̀ Mi, a profile crowned in coral and gold against a midnight ground.",
+    width: 1024,
+    height: 1024,
+    widths: [640, 768, 1024],
   },
   {
-    name: "fingerprint",
-    href: "/collection/fingerprint-of-god",
-    title: "Fingerprint of God — Arabic Edition",
-    meta: "SJ · 2026 · Real glass · 30 × 30 cm · Edition of 20",
-    alt: "Fingerprint of God, Arabic edition: a fingerprint drawn in lines of text.",
-    width: 960,
-    height: 1152,
-    widths: [480, 960],
+    name: "beyond",
+    href: "/collection/beyond-the-count",
+    title: "Beyond the Count",
+    meta: "SJ · 2026 · Real glass from £380 · Canvas from £300",
+    alt: "Beyond the Count, gold tally marks giving way to a river of gold light on a midnight ground.",
+    width: 1024,
+    height: 1024,
+    widths: [640, 768, 1024],
   },
   {
-    name: "cat",
-    href: "/collection/curious-cat",
-    title: "Curious Cat",
-    meta: "SJ · 2026 · Canvas · 30 × 30 cm · Edition of 25",
-    alt: "Curious Cat, an existing Ochré canvas of a cat.",
-    width: 960,
-    height: 960,
-    widths: [480, 960],
+    name: "gaeilge",
+    href: "/collection/fingerprint-of-gaeilge",
+    title: "Fingerprint of Gaeilge",
+    meta: "SJ · 2026 · Verre églomisé · 40 × 36 in · Price on request / commission",
+    alt: "Fingerprint of Gaeilge, a gold triskele at the centre of an Irish-language fingerprint on an ochre ground.",
+    width: 1024,
+    height: 1448,
+    widths: [640, 768, 1024],
   },
 ] as const
 
 export default function HomePage() {
   return (
     <>
+      <link rel="preload" as="image" href="/home/imole-640.webp" type="image/webp" fetchPriority="high" />
       <SiteHeader mark="word" showWallet={false} />
       <main>
         <section id="house" className="bg-[var(--porcelain)]">
           <div className="mx-auto grid max-w-[1120px] items-end gap-10 px-5 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-16 md:px-10 md:py-16">
-            <div>
+            <div className="max-md:order-2">
               <HouseLockup />
               <p className="eyebrow mt-8">House of Junaid · Birmingham</p>
               <h1 className="font-display mt-3 max-w-[12ch] text-[2.65rem] text-[var(--navy)] md:text-6xl">
@@ -63,15 +64,16 @@ export default function HomePage() {
                 </Link>
               </div>
             </div>
-            <figure>
+            <figure className="max-md:order-1">
               <HouseImage
-                name="fela"
+                name={hang[0].name}
                 alt={hang[0].alt}
                 width={hang[0].width}
                 height={hang[0].height}
                 widths={[...hang[0].widths]}
-                sizes="(max-width: 768px) 100vw, 46vw"
+                sizes="(max-width: 768px) 360px, 46vw"
                 className="h-auto w-full bg-[var(--bone)]"
+                priority
               />
               <figcaption className="mt-3">
                 <span className="font-display text-xl italic">{hang[0].title}</span>
@@ -81,7 +83,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="work" className="border-t border-[var(--line)] bg-[var(--porcelain)]">
+        <section id="work" className="border-t border-[var(--line)] bg-[var(--porcelain)] [content-visibility:auto] [contain-intrinsic-size:auto_720px]">
           <div className="mx-auto max-w-[1120px] px-5 py-14 md:px-10 md:py-20">
             <p className="eyebrow">On the wall now</p>
             <h2 className="font-display mt-2 text-4xl text-[var(--navy)] md:text-5xl">
@@ -100,6 +102,8 @@ export default function HomePage() {
                       widths={[...work.widths]}
                       sizes="(max-width: 640px) 100vw, 30vw"
                       className="h-auto w-full bg-[var(--bone)]"
+                      avif
+                      defer
                     />
                     <span className="mt-3 block font-display text-2xl italic">{work.title}</span>
                     <span className="mt-1 block text-[11px] tracking-[0.12em] text-[var(--gold-ink)] uppercase">{work.meta}</span>
@@ -110,7 +114,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="pairings" className="bg-[var(--navy)] text-[var(--porcelain)]">
+        <section id="pairings" className="bg-[var(--navy)] text-[var(--porcelain)] [content-visibility:auto] [contain-intrinsic-size:auto_720px]">
           <div className="mx-auto max-w-[1120px] px-5 py-14 md:px-10 md:py-20">
             <p className="eyebrow !text-[var(--gold)]">House pairings</p>
             <h2 className="font-display mt-2 max-w-[16ch] text-4xl md:text-5xl">
@@ -120,10 +124,10 @@ export default function HomePage() {
               <li>
                 <Link href="/verre-eglomise" className="block">
                   <span className="block border border-[var(--gold)]/40 p-4">
-                    <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--gold)] uppercase">01 · Not for sale</span>
+                    <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--gold)] uppercase">01 · Signature craft</span>
                     <span className="font-display mt-6 block text-3xl">Gold + glass</span>
                     <span className="mt-3 block text-sm leading-relaxed text-[var(--porcelain)]/80">
-                      Verre églomisé, the signature craft. It is being learned. Nothing gilded is priced or sold.
+                      Verre églomisé. Fingerprint of Gaeilge is made to order. The wider craft is still being learned, and is not priced here.
                     </span>
                   </span>
                 </Link>
@@ -138,6 +142,7 @@ export default function HomePage() {
                     widths={[640]}
                     sizes="(max-width: 1024px) 92vw, 280px"
                     className="h-auto w-full"
+                    defer
                   />
                   <figcaption className="mt-3">
                     <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--gold)] uppercase">02 · Existing work</span>
@@ -155,6 +160,7 @@ export default function HomePage() {
                     widths={[640]}
                     sizes="(max-width: 1024px) 92vw, 280px"
                     className="h-auto w-full"
+                    defer
                   />
                   <figcaption className="mt-3">
                     <span className="font-mono text-[10px] tracking-[0.16em] text-[var(--gold)] uppercase">03 · Finished piece</span>
@@ -177,7 +183,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="provenance" className="bg-[var(--porcelain)]">
+        <section id="provenance" className="bg-[var(--porcelain)] [content-visibility:auto] [contain-intrinsic-size:auto_640px]">
           <div className="mx-auto grid max-w-[1120px] items-center gap-10 px-5 py-14 md:grid-cols-2 md:px-10 md:py-20">
             <div>
               <p className="eyebrow">Provenance</p>
@@ -212,6 +218,7 @@ export default function HomePage() {
                 widths={[480, 960]}
                 sizes="320px"
                 className="h-auto w-full bg-[var(--bone)] shadow-[var(--shadow-art)]"
+                defer
               />
             </figure>
           </div>
@@ -238,6 +245,7 @@ export default function HomePage() {
             </div>
           </section>
         </PrototypeGate>
+        <RevealHouseImages />
       </main>
       <SiteFooter />
     </>

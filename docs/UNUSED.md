@@ -13,13 +13,13 @@ Audit of this checkout on 21 November 2026, plus the private notes supplied with
 | Checkout for a house work | `/collect/[slug]`, basket | Surface now. Reached from a work, not from the new nav. Do not delete. |
 | Provenance passport | `/p/[id]`, `/admin/passports` | Surface now as the promise. The public page is per piece. The desk stays hidden. |
 | Sample certificate | `/orders/preview` | Surface now, from the provenance section. |
-| Verre églomisé | `/verre-eglomise` | Keep hidden from the main nav. Linked from the gold-and-glass pairing. Nothing gilded is for sale. |
+| Verre églomisé | `/verre-eglomise` | Keep hidden from the main nav. Linked from the gold-and-glass pairing. Fingerprint of Gaeilge is commissioned from its own page. The craft page itself is not priced. |
 | Account, orders, saved images | `/account` | Keep hidden in the header. It is the customer’s own record, not a shopfront section. |
 | Image guide, shipping, returns, terms, privacy, contact | footer | Surface now, in the footer. |
 | Gift cards | `/gift-cards` | Keep hidden. The page already says coming soon and cannot take payment. |
 | Phone upload handoff | `/phone/[sessionId]` | Keep hidden. The page tells people the handoff is off. Nothing links to it. |
 | Example artist and example works | `/artists/example-artist`, works in `src/config/works.ts` | Keep hidden. Stand-ins. The new nav no longer links them. |
-| Old “call it clean sweep” URLs | redirects in `next.config.ts` | Keep hidden. They point at Fela the Goat. Deleting the redirect would break an old link. |
+| Old “call it clean sweep” and Fela URLs | redirects in `next.config.ts` | Keep hidden. They point at Fingerprint of Gaeilge. Deleting the redirect would break an old link. |
 | Endpaper band | `Endband`, `public/endpaper.svg` | Keep hidden on the new homepage. Still used on the collection page. It is not the seraph lattice. |
 | Hero room drawing | `src/components/art/hero-room.tsx` | Keep hidden. The homepage no longer uses it. The editor’s wall preview is separate. |
 | Newsletter | `NewsletterBand` | Surface now, above the footer. Gift cards still point at it. |

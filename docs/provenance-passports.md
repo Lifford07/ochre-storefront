@@ -31,7 +31,7 @@ The public page is live at `/p/<id>` as soon as it is saved, including while it 
 
 - Film: an `https` address ending in `.mp4` or `.webm`, plus a poster image. The page shows the poster first. The film file loads only after someone presses play.
 - A YouTube or Vimeo page is stored as a link. The passport does not embed a player.
-- Photos: an `https` address, or a path already on this site such as `/fela-the-goat.webp`. They load when the reader reaches them.
+- Photos: an `https` address, or a path already on this site such as `/home/imole-1024.webp`. They load when the reader reaches them.
 - Leave **Placeholder** ticked, and leave the address empty, until the file exists.
 
 ## Holder

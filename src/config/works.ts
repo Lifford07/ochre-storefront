@@ -15,6 +15,13 @@ export type Motif =
   | "tide"
   | "rooms"
 
+export type WorkOffer = {
+  materialId: "real-glass" | "canvas"
+  /** Shown on the work page, for example "30 × 30 in". */
+  size: string
+  pricePence: number
+}
+
 export type HouseWork = {
   slug: string
   title: string
@@ -26,9 +33,18 @@ export type HouseWork = {
   image?: string
   materialId: "real-glass" | "acrylic" | "canvas" | "gallery-bond" | "porcelain" | "card"
   sizeId: string
-  editionSize: number
+  /** Omitted when the run is numbered but the cap is not set. */
+  editionSize?: number
   year: number
   statement: string
+  /** False keeps the record in this file and off every customer listing. */
+  listed?: boolean
+  /** Prices for this work only. Checkout stays on the commission flow. */
+  offers?: WorkOffer[]
+  /** Shown instead of a number. */
+  priceLabel?: string
+  /** One line under the title: material and size. */
+  objectLine?: string
 }
 
 export type HouseArtist = {
@@ -67,6 +83,67 @@ export const works: HouseWork[] = [
     editionSize: 20,
     year: 2026,
     statement: "Fela the Goat, by SJ.",
+    listed: false,
+  },
+  {
+    slug: "imole-mi",
+    title: "Ìmọ́lẹ̀ Mi (My Light)",
+    artist: "SJ",
+    artistSlug: "sj",
+    line: "art",
+    motif: "solstice",
+    image: "/home/imole-1024.webp",
+    materialId: "real-glass",
+    sizeId: "sq30-square",
+    year: 2026,
+    objectLine: "Real glass or canvas. Made to order.",
+    statement:
+      "Ìmọ́lẹ̀ means light in Yoruba: light over darkness. Ìmọ́lẹ̀ Mi is a portrait of someone who became the light in their own world. She stands in shadow, but she is crowned in coral and gold, the beads of Yoruba royalty, with a radiance behind her that the darkness can't hold back. It's a tribute to everyone who has overcome, and who now lights the way for the people around them.",
+    offers: [
+      { materialId: "real-glass", size: "30 × 30 in", pricePence: 32000 },
+      { materialId: "real-glass", size: "32 × 32 in", pricePence: 35000 },
+      { materialId: "real-glass", size: "36 × 36 in", pricePence: 38000 },
+      { materialId: "canvas", size: "30 × 30 in", pricePence: 28000 },
+      { materialId: "canvas", size: "36 × 36 in", pricePence: 34000 },
+    ],
+  },
+  {
+    slug: "beyond-the-count",
+    title: "Beyond the Count",
+    artist: "SJ",
+    artistSlug: "sj",
+    line: "art",
+    motif: "sweep",
+    image: "/home/beyond-1024.webp",
+    materialId: "real-glass",
+    sizeId: "sq30-square",
+    year: 2026,
+    objectLine: "Real glass or canvas. Made to order.",
+    statement:
+      "Every mark is a day survived. Beyond the Count was born from watching someone I love count down the days of a prison sentence. The left of the piece holds the weight of the waiting: row after row of tally marks, patient, relentless. Then the marks give way. Gold breaks through the dark like light through a cell window, flowing towards release, towards home. It's a piece about time, endurance and the moment the light finally comes back in. For anyone who has waited, or been waited for.",
+    offers: [
+      { materialId: "real-glass", size: "30 × 30 in", pricePence: 38000 },
+      { materialId: "real-glass", size: "32 × 32 in", pricePence: 41000 },
+      { materialId: "real-glass", size: "36 × 36 in", pricePence: 45000 },
+      { materialId: "canvas", size: "30 × 30 in", pricePence: 30000 },
+      { materialId: "canvas", size: "36 × 36 in", pricePence: 36000 },
+    ],
+  },
+  {
+    slug: "fingerprint-of-gaeilge",
+    title: "Fingerprint of Gaeilge",
+    artist: "SJ",
+    artistSlug: "sj",
+    line: "art",
+    motif: "solstice",
+    image: "/home/gaeilge-1024.webp",
+    materialId: "real-glass",
+    sizeId: "sq30-square",
+    year: 2026,
+    objectLine: "Verre églomisé, reverse-gilded glass, in Irish. 40 × 36 in.",
+    priceLabel: "Price on request / commission",
+    statement:
+      "A personalised verre églomisé fingerprint, reverse-gilded on glass and written in Irish. 40 × 36 in. Made to order, in a numbered edition.",
   },
   {
     slug: "fingerprint-of-god",
@@ -224,8 +301,16 @@ export function artistBySlug(slug: string): HouseArtist | undefined {
   return artists.find((artist) => artist.slug === slug)
 }
 
+export function isListed(work: HouseWork) {
+  return work.listed !== false
+}
+
+export function listedWorks(): HouseWork[] {
+  return works.filter(isListed)
+}
+
 export function worksByArtist(slug: string): HouseWork[] {
-  return works.filter((work) => work.artistSlug === slug)
+  return works.filter((work) => work.artistSlug === slug && isListed(work))
 }
 
 export function isExampleWork(work: HouseWork) {

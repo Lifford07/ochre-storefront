@@ -5,7 +5,7 @@ import { useParams, useSearchParams } from "next/navigation"
 import { PayPanel } from "@/components/checkout/pay-panel"
 import { SiteFooter, SiteHeader, FlowHeader } from "@/components/shell/site-chrome"
 import { materialById, priceFor, sizes } from "@/config/catalogue"
-import { workBySlug } from "@/config/works"
+import { isListed, workBySlug } from "@/config/works"
 import { verdictFor } from "@/lib/quality"
 
 function CollectBody() {
@@ -22,7 +22,7 @@ function CollectBody() {
     material = null
   }
 
-  if (!work || !material || !size || size.prices[material.id] == null || !material.payable) {
+  if (!work || !isListed(work) || work.offers?.length || work.priceLabel || work.editionSize == null || !material || !size || size.prices[material.id] == null || !material.payable) {
     return (
       <>
         <SiteHeader />

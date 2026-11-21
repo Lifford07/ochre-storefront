@@ -3,7 +3,7 @@ import { encodeURL } from "@solana/pay"
 import BigNumber from "bignumber.js"
 import { materialById, priceFor, sizes } from "@/config/catalogue"
 import { DEMO_MERCHANT, solanaSettings } from "@/config/solana"
-import { workBySlug } from "@/config/works"
+import { isListed, workBySlug } from "@/config/works"
 import { editionWording } from "@/lib/edition"
 import { gbpToUsdc } from "@/lib/fx"
 import { measureImage } from "@/lib/image-measure"
@@ -193,6 +193,9 @@ export async function POST(request: Request) {
   if (body.artworkSlug && !work) {
     return Response.json({ error: "That work is not in the house." }, { status: 400 })
   }
+  if (work && (!isListed(work) || work.offers?.length || work.priceLabel || work.editionSize == null)) {
+    return Response.json({ error: "This piece is commissioned from its page. It is not sold from the catalogue." }, { status: 400 })
+  }
 
   const claimed = await claimedImage(body, !work)
   if ("error" in claimed) return Response.json({ error: claimed.error }, { status: claimed.status })
@@ -200,13 +203,13 @@ export async function POST(request: Request) {
   if (!work && body.editionRun != null && body.editionRun !== 1) {
     return Response.json({ error: "A customer photo is made once." }, { status: 400 })
   }
-  const editionRun = work ? work.editionSize : 1
+  const editionRun = work ? (work.editionSize ?? 1) : 1
   const contact = parseContact(body)
   if ("error" in contact) return Response.json({ error: contact.error }, { status: 400 })
 
   const editionKind = work ? "drop" : "upload"
   const editionNumber = editionKind === "upload" ? 1 : undefined
-  const editionSize = work ? work.editionSize : 1
+  const editionSize = work ? (work.editionSize ?? 1) : 1
   const numbered = editionKind === "drop"
   const editionLabel = numbered
     ? `Edition of ${editionSize}. Your number is assigned when the payment clears.`

@@ -39,10 +39,37 @@ export function WorkImage({
   className?: string
 }) {
   if (image) {
-    return (
-      // Real files replace the drawing by setting `image` on the work.
+    const sized = image.match(/^(.*)-(\d+)\.webp$/)
+    const webpSet = sized
+      ? [640, 768, 1024]
+          .filter((width) => width <= Number(sized[2]))
+          .map((width) => `${sized[1]}-${width}.webp ${width}w`)
+          .join(", ")
+      : undefined
+    const avifSet = sized
+      ? [640, 768, 1024]
+          .filter((width) => width <= Number(sized[2]))
+          .map((width) => `${sized[1]}-${width}.avif ${width}w`)
+          .join(", ")
+      : undefined
+    const img = (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={image} alt={title} className={`h-full w-full object-cover ${className}`} />
+      <img
+        src={image}
+        srcSet={webpSet || undefined}
+        sizes="(max-width: 768px) 100vw, 33vw"
+        alt={title}
+        loading="lazy"
+        decoding="async"
+        className={`h-full w-full object-cover ${className}`}
+      />
+    )
+    if (!avifSet) return img
+    return (
+      <picture className={`block h-full w-full ${className}`}>
+        <source type="image/avif" srcSet={avifSet} sizes="(max-width: 768px) 100vw, 33vw" />
+        {img}
+      </picture>
     )
   }
   return <Motif motif={motif} title={title} className={`h-full w-full ${className}`} />

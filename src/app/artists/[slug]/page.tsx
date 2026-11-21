@@ -36,7 +36,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
               </h1>
               <p className="mt-3 max-w-xl text-[var(--porcelain)]/80">{artist.line}</p>
               <p className="mt-4 font-mono text-[11px] tracking-[0.14em] uppercase">
-                {list.length} works · {list.reduce((sum, work) => sum + work.editionSize, 0)} in edition
+                {list.length} works · {list.reduce((sum, work) => sum + (work.editionSize ?? 0), 0)} in edition
               </p>
             </div>
           </div>
@@ -52,7 +52,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                   </div>
                   <h3 className="font-display mt-4 text-2xl italic">{work.title}</h3>
                   <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-[var(--gold-ink)] uppercase">
-                    Edition of {work.editionSize}
+                    {work.editionSize ? `Edition of ${work.editionSize}` : "Made to order"}
                   </p>
                 </Link>
               </li>

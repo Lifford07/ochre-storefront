@@ -16,9 +16,19 @@ import {
   sizesFor,
   type MaterialId,
 } from "@/config/catalogue"
-import type { HouseWork } from "@/config/works"
+import type { HouseWork, WorkOffer } from "@/config/works"
 
 const offered: MaterialId[] = ["real-glass", "acrylic", "canvas"]
+const STUDIO = "segunjunaid1@gmail.com"
+
+function commissionLink(work: HouseWork, offer: WorkOffer | undefined, materialName: string) {
+  const lines = [
+    work.title,
+    offer ? `${materialName}, ${offer.size}, ${formatPrice(offer.pricePence)}` : work.objectLine,
+    work.priceLabel,
+  ].filter((line): line is string => Boolean(line))
+  return `mailto:${STUDIO}?subject=${encodeURIComponent(`Commission: ${work.title}`)}&body=${encodeURIComponent(lines.join("\n"))}`
+}
 
 export function WorkStudio({
   work,
@@ -32,12 +42,22 @@ export function WorkStudio({
   const [materialId, setMaterialId] = useState<MaterialId>(work.materialId)
   const [sizeId, setSizeId] = useState(work.sizeId)
   const [room, setRoom] = useState(false)
+  const commissioned = Boolean(work.offers?.length || work.priceLabel)
+  const offerMaterials = [...new Set((work.offers ?? []).map((offer) => offer.materialId))] as MaterialId[]
+  const [offerSize, setOfferSize] = useState(
+    work.offers?.find((offer) => offer.materialId === work.materialId)?.size ?? work.offers?.[0]?.size ?? "",
+  )
   const material = materialById(materialId)
   const options = useMemo(() => sizesFor(materialId), [materialId])
   const size = options.find((item) => item.id === sizeId) ?? options[0] ?? sizes.find((item) => item.id === work.sizeId)
-  const price = size && size.prices[materialId] != null && material.payable ? priceFor(size, materialId, { numbered: true }) : null
-  const left = Math.max(0, work.editionSize - taken)
-  const nextNumber = Math.min(work.editionSize, taken + 1)
+  const price = !commissioned && size && size.prices[materialId] != null && material.payable ? priceFor(size, materialId, { numbered: true }) : null
+  const materialOffers = (work.offers ?? []).filter((offer) => offer.materialId === materialId)
+  const chosenOffer = materialOffers.find((offer) => offer.size === offerSize) ?? materialOffers[0]
+  const editionSize = work.editionSize
+  const left = editionSize == null ? 0 : Math.max(0, editionSize - taken)
+  const nextNumber = editionSize == null ? 1 : Math.min(editionSize, taken + 1)
+  const shownLine = commissioned ? (work.objectLine ?? material.name) : `Shown in ${material.name}${size ? ` · ${size.name}` : ""}`
+  const commissionHref = commissionLink(work, chosenOffer, material.name)
 
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(320px,0.9fr)]">
@@ -64,8 +84,7 @@ export function WorkStudio({
           ) : (
             <div className="mx-auto max-w-lg p-6 md:p-10">
               <p className="mb-3 text-center font-mono text-[10px] tracking-[0.16em] text-[var(--mute)] uppercase">
-                Shown in {material.name}
-                {size ? ` · ${size.name}` : ""}
+                {shownLine}
               </p>
               <div className="shadow-[var(--shadow-art)]">
                 <WorkImage motif={work.motif} image={work.image} title={work.title} />
@@ -89,79 +108,163 @@ export function WorkStudio({
         <div className="mt-6 bg-[var(--navy)] px-5 py-4 text-[var(--porcelain)]">
           <div className="flex items-start justify-between gap-4">
             <p className="font-mono text-[11px] tracking-[0.14em] text-[var(--gold)] uppercase">
-              Edition of {work.editionSize} {isExampleWork(work) ? <span className="ex">Example</span> : null}
+              {editionSize == null ? "Numbered edition" : `Edition of ${editionSize}`} {isExampleWork(work) ? <span className="ex">Example</span> : null}
             </p>
             <p className="font-mono text-[11px] tracking-[0.14em] text-[var(--foil)] uppercase">
-              {countKnown ? `${left} left` : "Count unavailable"}
+              {editionSize == null ? "Made to order" : countKnown ? `${left} left` : "Count unavailable"}
             </p>
           </div>
-          <p className="font-display mt-2 text-4xl">{countKnown ? `No. ${String(nextNumber).padStart(2, "0")}` : "—"}</p>
+          <p className="font-display mt-2 text-4xl">
+            {editionSize == null ? "Made to order" : countKnown ? `No. ${String(nextNumber).padStart(2, "0")}` : "—"}
+          </p>
           <p className="text-sm text-[var(--porcelain)]/70">
-            {countKnown
-              ? "is written on the order when the payment clears"
-              : "The edition count will show when the order store answers."}
+            {editionSize == null
+              ? "The number is written when the piece is made."
+              : countKnown
+                ? "is written on the order when the payment clears"
+                : "The edition count will show when the order store answers."}
           </p>
         </div>
 
-        <fieldset className="mt-8">
-          <legend className="eyebrow">Material</legend>
-          <div className="mt-3 space-y-2">
-            {offered.map((id) => {
-              const item = materials.find((entry) => entry.id === id)!
-              const on = id === materialId
-              const priced = sizesFor(id).filter((entry) => entry.prices[id] != null && materialById(id).payable)
-              const amount = priced.length ? Math.min(...priced.map((entry) => priceFor(entry, id, { numbered: true }))) : null
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => {
-                    setMaterialId(id)
-                    const nextSizes = sizesFor(id)
-                    if (!nextSizes.some((entry) => entry.id === sizeId) && nextSizes[0]) setSizeId(nextSizes[0].id)
-                  }}
-                  className={`flex w-full items-center justify-between gap-3 border px-4 py-3 text-left ${on ? "border-[var(--navy)] bg-[var(--paper)]" : "border-[var(--line)] bg-transparent"}`}
-                >
-                  <span>
-                    <span className="block">{item.name.replace("Real ", "")}</span>
-                    <span className="block text-sm text-[var(--mute)]">{item.line}</span>
-                  </span>
-                  <span className="text-sm text-[var(--charcoal)]">{amount == null ? "Soon" : `from ${formatPrice(amount)}`}</span>
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
+        {commissioned && offerMaterials.length > 0 ? (
+          <fieldset className="mt-8">
+            <legend className="eyebrow">Material</legend>
+            <div className="mt-3 space-y-2">
+              {offerMaterials.map((id) => {
+                const item = materials.find((entry) => entry.id === id)!
+                const on = id === materialId
+                const own = (work.offers ?? []).filter((offer) => offer.materialId === id)
+                const amount = Math.min(...own.map((offer) => offer.pricePence))
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => {
+                      setMaterialId(id)
+                      const next = (work.offers ?? []).find((offer) => offer.materialId === id)
+                      setOfferSize(next?.size ?? "")
+                    }}
+                    className={`flex w-full items-center justify-between gap-3 border px-4 py-3 text-left ${on ? "border-[var(--navy)] bg-[var(--paper)]" : "border-[var(--line)] bg-transparent"}`}
+                  >
+                    <span>
+                      <span className="block">{item.name.replace("Real ", "")}</span>
+                      <span className="block text-sm text-[var(--mute)]">{item.line}</span>
+                    </span>
+                    <span className="text-sm text-[var(--charcoal)]">from {formatPrice(amount)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        ) : null}
 
-        <fieldset className="mt-8">
-          <legend className="eyebrow">Size · cm</legend>
-          <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {options.map((option) => {
-              const on = option.id === size?.id
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setSizeId(option.id)}
-                  className={`border px-3 py-3 text-left text-sm ${on ? "border-[var(--navy)] bg-[var(--navy)] text-[var(--porcelain)]" : "border-[var(--line)] bg-[var(--paper)]"}`}
-                >
-                  {option.orientation === "square" ? option.name : `${option.name} · ${option.orientation}`}
-                </button>
-              )
-            })}
-          </div>
-        </fieldset>
+        {commissioned && materialOffers.length > 0 ? (
+          <fieldset className="mt-8">
+            <legend className="eyebrow">Size</legend>
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {materialOffers.map((offer) => {
+                const on = offer.size === chosenOffer?.size
+                return (
+                  <button
+                    key={offer.size}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setOfferSize(offer.size)}
+                    className={`border px-3 py-3 text-left text-sm ${on ? "border-[var(--navy)] bg-[var(--navy)] text-[var(--porcelain)]" : "border-[var(--line)] bg-[var(--paper)]"}`}
+                  >
+                    {offer.size}
+                    <span className="mt-1 block text-xs">{formatPrice(offer.pricePence)}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </fieldset>
+        ) : null}
 
-        <p className="font-display mt-8 text-5xl">{price == null ? "—" : formatPrice(price)}</p>
+        {!commissioned ? (
+          <>
+            <fieldset className="mt-8">
+              <legend className="eyebrow">Material</legend>
+              <div className="mt-3 space-y-2">
+                {offered.map((id) => {
+                  const item = materials.find((entry) => entry.id === id)!
+                  const on = id === materialId
+                  const priced = sizesFor(id).filter((entry) => entry.prices[id] != null && materialById(id).payable)
+                  const amount = priced.length ? Math.min(...priced.map((entry) => priceFor(entry, id, { numbered: true }))) : null
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setMaterialId(id)
+                        const nextSizes = sizesFor(id)
+                        if (!nextSizes.some((entry) => entry.id === sizeId) && nextSizes[0]) setSizeId(nextSizes[0].id)
+                      }}
+                      className={`flex w-full items-center justify-between gap-3 border px-4 py-3 text-left ${on ? "border-[var(--navy)] bg-[var(--paper)]" : "border-[var(--line)] bg-transparent"}`}
+                    >
+                      <span>
+                        <span className="block">{item.name.replace("Real ", "")}</span>
+                        <span className="block text-sm text-[var(--mute)]">{item.line}</span>
+                      </span>
+                      <span className="text-sm text-[var(--charcoal)]">{amount == null ? "Soon" : `from ${formatPrice(amount)}`}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+
+            <fieldset className="mt-8">
+              <legend className="eyebrow">Size · cm</legend>
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {options.map((option) => {
+                  const on = option.id === size?.id
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => setSizeId(option.id)}
+                      className={`border px-3 py-3 text-left text-sm ${on ? "border-[var(--navy)] bg-[var(--navy)] text-[var(--porcelain)]" : "border-[var(--line)] bg-[var(--paper)]"}`}
+                    >
+                      {option.orientation === "square" ? option.name : `${option.name} · ${option.orientation}`}
+                    </button>
+                  )
+                })}
+              </div>
+            </fieldset>
+          </>
+        ) : null}
+
+        <p className="font-display mt-8 text-4xl md:text-5xl">
+          {work.priceLabel ?? (chosenOffer ? formatPrice(chosenOffer.pricePence) : price == null ? "—" : formatPrice(price))}
+        </p>
+        {work.offers && work.offers.length > 0 ? (
+          <ul className="mt-4 border-t border-[var(--line)] text-sm">
+            {work.offers.map((offer) => (
+              <li key={`${offer.materialId}-${offer.size}`} className="flex justify-between gap-4 border-b border-[var(--line)] py-2">
+                <span>{offer.materialId === "canvas" ? "Canvas" : "Real glass"} · {offer.size}</span>
+                <span>{formatPrice(offer.pricePence)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="mt-1 text-sm text-[var(--mute)]">
-          ≈ USDC at checkout <span className="ex">Rate</span>
-          <span className="mx-2">·</span>
-          {material.lead}
+          {commissioned ? "Made to order. The price on this page is the price of the commission." : (
+            <>
+              ≈ USDC at checkout <span className="ex">Rate</span>
+              <span className="mx-2">·</span>
+              {material.lead}
+            </>
+          )}
         </p>
 
-        {material.payable && price != null && countKnown && left > 0 && size ? (
+        {commissioned ? (
+          <a href={commissionHref} className="btn-foil mt-6 flex">
+            Commission this piece
+          </a>
+        ) : material.payable && price != null && countKnown && left > 0 && size && editionSize != null ? (
           <Link
             href={`/collect/${work.slug}?material=${materialId}&size=${size.id}`}
             className="btn-foil mt-6 flex"
@@ -169,7 +272,7 @@ export function WorkStudio({
             Collect
           </Link>
         ) : null}
-        {material.payable && price != null && countKnown && left > 0 && size ? (
+        {!commissioned && material.payable && price != null && countKnown && left > 0 && size && editionSize != null ? (
           <button
             type="button"
             className="mt-3 flex w-full items-center justify-center border border-[var(--navy)] py-3 text-[11px] tracking-[0.2em] uppercase transition hover:border-[#C6B849] hover:text-[#9a8c2e]"
@@ -185,13 +288,17 @@ export function WorkStudio({
                 sizeId: size.id,
                 sizeName: size.name,
                 editionNumber: nextNumber,
-                editionSize: work.editionSize,
+                editionSize,
                 pricePence: price,
               })
             }
           >
             Add to basket
           </button>
+        ) : commissioned ? (
+          <p className="mt-3 text-sm text-[var(--mute)]">
+            <Link href="/contact" className="underline">Write to the studio</Link> and name the work, the material and the size.
+          </p>
         ) : (
           <p className="mt-6 text-sm text-[var(--mute)]">
             {!material.payable || price == null
@@ -207,7 +314,12 @@ export function WorkStudio({
             <WorkImage motif={work.motif} image={work.image} title="" />
           </div>
           <p className="text-sm">
-            Includes a Certificate of Edition. {left > 0 ? `Edition No. ${String(nextNumber).padStart(3, "0")} of ${work.editionSize}` : "Sold through"}.
+            Includes a Certificate of Edition.{" "}
+            {editionSize == null
+              ? "The number is written when the piece is made."
+              : left > 0
+                ? `Edition No. ${String(nextNumber).padStart(3, "0")} of ${editionSize}.`
+                : "Sold through."}
           </p>
         </div>
       </div>

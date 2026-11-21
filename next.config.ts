@@ -6,9 +6,10 @@ const nextConfig: NextConfig = {
   allowedDevOrigins: ["127.0.0.1", "differently-hart-ron-techrepublic.trycloudflare.com"],
   async redirects() {
     return [
-      { source: "/collection/call-it-clean-sweep", destination: "/collection/fela-the-goat", permanent: true },
-      { source: "/collect/call-it-clean-sweep", destination: "/collect/fela-the-goat", permanent: true },
-      { source: "/call-it-clean-sweep.webp", destination: "/fela-the-goat.webp", permanent: true },
+      { source: "/collection/call-it-clean-sweep", destination: "/collection/fingerprint-of-gaeilge", permanent: true },
+      { source: "/collect/call-it-clean-sweep", destination: "/collection/fingerprint-of-gaeilge", permanent: true },
+      { source: "/collection/fela-the-goat", destination: "/collection/fingerprint-of-gaeilge", permanent: true },
+      { source: "/collect/fela-the-goat", destination: "/collection/fingerprint-of-gaeilge", permanent: true },
     ]
   },
   async headers() {

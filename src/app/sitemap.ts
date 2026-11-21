@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { works } from "@/config/works"
+import { listedWorks } from "@/config/works"
 import { GALLERY_PIECES } from "@/lib/jewellery/pieces"
 import { listPassports } from "@/lib/passports-store"
 import { PUBLIC_SITE } from "@/lib/public-site"
@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/contact",
     "/artists/example-artist",
     "/orders/preview",
-    ...works.map((work) => `/collection/${work.slug}`),
+    ...listedWorks().map((work) => `/collection/${work.slug}`),
     ...GALLERY_PIECES.map((piece) => `/jewellery/pieces/${piece.kind}/${piece.slug}`),
     ...passports.filter((passport) => passport.status === "verified").map((passport) => `/p/${passport.id}`),
   ]

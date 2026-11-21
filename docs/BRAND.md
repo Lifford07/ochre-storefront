@@ -64,9 +64,9 @@ The Cherubim and Seraphim church, its founders, and Holy Michael are written on 
 
 No celebrity likeness and no third-party mark on saleable work (decision D6). Fashion and music references in the private notes are internal. Do not draw them onto a piece.
 
-Do not invent a price or an edition size. Do not publish a Gaeilge, Yoruba, Hebrew, or Arabic line on an object until a native speaker has checked it.
+Do not invent a price or an edition size. Do not publish a new Gaeilge, Yoruba, Hebrew, or Arabic line on an object until a native speaker has checked it. Fingerprint of Gaeilge and Ìmọ́lẹ̀ Mi are the founder’s own works, published with the words supplied for them. The homepage pairing baile / ilé is not printed on a piece.
 
-Fela the Goat is an existing house image already in the collection. Treat any new likeness the same way as D6: it does not go on sale until the rights are cleared.
+Fela the Goat stays in `src/config/works.ts` with `listed: false`. It is not on a customer page. A new likeness still needs D6 clearance before it is listed.
 
 ## Concept renders
 
