@@ -28,8 +28,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/returns",
     "/shipping",
     "/contact",
-    "/artists/example-artist",
-    "/orders/preview",
     ...listedWorks().map((work) => `/collection/${work.slug}`),
     ...GALLERY_PIECES.map((piece) => `/jewellery/pieces/${piece.kind}/${piece.slug}`),
     ...passports.filter((passport) => passport.status === "verified").map((passport) => `/p/${passport.id}`),
