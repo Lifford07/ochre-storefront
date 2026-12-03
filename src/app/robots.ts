@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { SITE_URL } from "@/lib/site"
+import { IS_PREVIEW_DEPLOY, SITE_URL } from "@/lib/site"
 
 /** Never crawlable: private, transactional, or staff-only. */
 const PRIVATE_PATHS = [
@@ -42,6 +42,14 @@ const TRAINING_BOTS = [
 ]
 
 export default function robots(): MetadataRoute.Robots {
+  // A preview deployment has no business being indexed. It is the same content
+  // as production under a different host, and indexing both splits the site.
+  if (IS_PREVIEW_DEPLOY) {
+    return {
+      rules: [{ userAgent: "*", disallow: "/" }],
+    }
+  }
+
   return {
     rules: [
       { userAgent: TRAINING_BOTS, disallow: "/" },
