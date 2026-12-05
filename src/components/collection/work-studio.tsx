@@ -56,6 +56,10 @@ export function WorkStudio({
   const editionSize = work.editionSize
   const left = editionSize == null ? 0 : Math.max(0, editionSize - taken)
   const nextNumber = editionSize == null ? 1 : Math.min(editionSize, taken + 1)
+  const canBuy = !commissioned && material.payable && price != null && Boolean(size) && editionSize != null
+  // A basket line is not a reservation: the number is taken when the payment is accepted.
+  // So the button waits only on a known sold-out run, never on a live count answering.
+  const canAdd = canBuy && (countKnown ? left > 0 : true)
   const shownLine = commissioned ? (work.objectLine ?? material.name) : `Shown in ${material.name}${size ? ` · ${size.name}` : ""}`
   const commissionHref = commissionLink(work, chosenOffer, material.name)
 
@@ -264,7 +268,7 @@ export function WorkStudio({
           <a href={commissionHref} className="btn-foil mt-6 flex">
             Commission this piece
           </a>
-        ) : material.payable && price != null && countKnown && left > 0 && size && editionSize != null ? (
+        ) : canAdd ? (
           <Link
             href={`/collect/${work.slug}?material=${materialId}&size=${size.id}`}
             className="btn-foil mt-6 flex"
@@ -272,7 +276,7 @@ export function WorkStudio({
             Collect
           </Link>
         ) : null}
-        {!commissioned && material.payable && price != null && countKnown && left > 0 && size && editionSize != null ? (
+        {canAdd ? (
           <button
             type="button"
             className="mt-3 flex w-full items-center justify-center border border-[var(--navy)] py-3 text-[11px] tracking-[0.2em] uppercase transition hover:border-[#C6B849] hover:text-[#9a8c2e]"
@@ -303,8 +307,8 @@ export function WorkStudio({
           <p className="mt-6 text-sm text-[var(--mute)]">
             {!material.payable || price == null
               ? `${material.name} is not priced for payment yet.`
-              : !countKnown
-                ? "Checkout is paused until the order store answers. Nothing was charged."
+              : editionSize == null
+                ? "This piece is made to order. Write to the studio to begin."
                 : "This edition is complete."}
           </p>
         )}
@@ -317,9 +321,11 @@ export function WorkStudio({
             Includes a Certificate of Edition.{" "}
             {editionSize == null
               ? "The number is written when the piece is made."
-              : left > 0
-                ? `Edition No. ${String(nextNumber).padStart(3, "0")} of ${editionSize}.`
-                : "Sold through."}
+              : !countKnown
+                ? "Your number is assigned when the payment clears."
+                : left > 0
+                  ? `Edition No. ${String(nextNumber).padStart(3, "0")} of ${editionSize}.`
+                  : "Sold through."}
           </p>
         </div>
       </div>
