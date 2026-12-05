@@ -2,8 +2,7 @@
 
 import Link from "next/link"
 import { formatPrice } from "@/config/catalogue"
-import { CHECKOUT, removeItem, setQty, useBasket } from "@/lib/basket"
-import { artworkSources } from "@/components/art/motif"
+import { checkoutHref, removeItem, setQty, useBasket } from "@/lib/basket"
 import { DeliveryNote } from "@/components/checkout/delivery-note"
 
 const MARKS = ["Visa", "Mastercard", "Amex", "Apple Pay", "Google Pay", "USDC"]
@@ -31,7 +30,8 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
   }
 
   const first = items[0]
-  const goLabel = `Checkout · ${formatPrice(subtotal)}`
+  const one = items.length === 1 && first.qty === 1
+  const goLabel = `Checkout · ${formatPrice(first.pricePence)}`
 
   return (
     <div className={compact ? "flex h-full flex-col" : "grid items-start gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-14"}>
@@ -41,7 +41,7 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
             <div className={`${compact ? "w-20" : "w-24 md:w-32"} aspect-[4/5] shrink-0 overflow-hidden bg-[var(--navy)]`}>
               {item.image ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img {...artworkSources(item.image)} alt={item.title} sizes="128px" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                <img src={item.image} alt={item.title} className="h-full w-full object-cover" />
               ) : null}
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
@@ -51,7 +51,7 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
                   <p className="mt-1 font-mono text-[10px] tracking-[0.14em] text-[var(--navy)]/65 uppercase">
                     {item.materialName} · {item.sizeName}
                   </p>
-                  <p className="mt-0.5 font-mono text-[10px] tracking-[0.14em] text-[var(--gold-ink)] uppercase">Edition of {item.editionSize}</p>
+                  <p className="mt-0.5 font-mono text-[10px] tracking-[0.14em] text-[#8A7E2B] uppercase">Edition of {item.editionSize}</p>
                 </div>
                 <p className="font-display text-lg whitespace-nowrap">{formatPrice(item.pricePence * item.qty)}</p>
               </div>
@@ -77,7 +77,7 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
       </ul>
 
       <aside className={compact ? "border-t border-[#C6B849]/60 bg-[#F3EFE7] px-6 py-5" : "border border-[#C6B849]/60 bg-[var(--paper)] p-6 md:p-7 lg:sticky lg:top-24"}>
-        {compact ? null : <p className="font-mono text-[10px] tracking-[0.24em] text-[var(--gold-ink)] uppercase">Summary</p>}
+        {compact ? null : <p className="font-mono text-[10px] tracking-[0.24em] text-[#8A7E2B] uppercase">Summary</p>}
         <dl className={`space-y-2 text-sm ${compact ? "" : "mt-4"}`}>
           <div className="flex justify-between">
             <dt>
@@ -102,14 +102,14 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
         </dl>
         <p className="mt-1 text-xs text-[var(--navy)]/65">VAT and delivery included. Members of The Ochré Letter can use their code at card checkout.</p>
         {compact ? null : <DeliveryNote materialId={first.materialId} className="mt-4" />}
-        <Link href={CHECKOUT} onClick={onNavigate} className="btn-foil mt-5 flex w-full justify-center text-center" data-testid="basket-checkout">
+        <Link href={checkoutHref(first)} onClick={onNavigate} className="btn-foil mt-5 flex w-full justify-center text-center" data-testid="basket-checkout">
           {goLabel}
         </Link>
-        {count > 1 ? (
-          <p className="mt-2 text-xs text-[var(--navy)]/65" data-testid="basket-one-payment">
-            One payment for all {count} pieces.
+        {one ? null : (
+          <p className="mt-2 text-xs text-[var(--navy)]/65" data-testid="basket-one-at-a-time">
+            For now pieces check out one at a time. This pays for one {first.title}; the rest stay here.
           </p>
-        ) : null}
+        )}
         {compact ? null : (
           <>
             <ul className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[10px] tracking-[0.12em] text-[var(--navy)]/60 uppercase" aria-label="Accepted payment methods">
@@ -124,7 +124,7 @@ export function BasketView({ compact = false, onNavigate }: { compact?: boolean;
 
       {compact ? null : (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#C6B849]/60 bg-[#F3EFE7] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden" data-testid="basket-bar">
-          <Link href={CHECKOUT} className="btn-foil flex w-full justify-center text-center">
+          <Link href={checkoutHref(first)} className="btn-foil flex w-full justify-center text-center">
             {goLabel}
           </Link>
         </div>

@@ -3,19 +3,17 @@
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { formatPrice } from "@/config/catalogue"
-import { ADDED, CHECKOUT, readBasket, useBasket, type BasketItem } from "@/lib/basket"
-import { artworkSources } from "@/components/art/motif"
+import { ADDED, checkoutHref, readBasket, useBasket, type BasketItem } from "@/lib/basket"
 import { BasketView } from "@/components/basket/basket-view"
-import { useOverlayLock } from "@/components/gallery/overlay-lock"
 
 export function BasketButton({ className, icon }: { className: string; icon: React.ReactNode }) {
-  const { count, subtotal } = useBasket()
+  const { count } = useBasket()
   const [open, setOpen] = useState(false)
   const [added, setAdded] = useState<BasketItem | null>(null)
   const [pulse, setPulse] = useState(false)
   const go = useRef<HTMLAnchorElement>(null)
   const closeBtn = useRef<HTMLButtonElement>(null)
-  useOverlayLock(open)
+
   useEffect(() => {
     const onAdded = (event: Event) => {
       const key = (event as CustomEvent<{ key: string }>).detail?.key
@@ -79,7 +77,7 @@ export function BasketButton({ className, icon }: { className: string; icon: Rea
         ) : null}
       </button>
 
-      {added ? <AddedSheet item={added} count={count} total={subtotal} goRef={go} onClose={() => setAdded(null)} /> : null}
+      {added ? <AddedSheet item={added} count={count} goRef={go} onClose={() => setAdded(null)} /> : null}
 
       <div className={`fixed inset-0 z-[80] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open} inert={!open}>
         <div className={`absolute inset-0 bg-[#0b1332]/55 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`} onClick={() => setOpen(false)} />
@@ -87,7 +85,6 @@ export function BasketButton({ className, icon }: { className: string; icon: Rea
           role="dialog"
           aria-modal="true"
           aria-label="Your basket"
-          data-lenis-prevent
           className={`absolute top-0 right-0 flex h-full w-full max-w-[460px] flex-col bg-[#F3EFE7] text-[var(--navy)] shadow-[-30px_0_60px_-30px_rgba(11,19,50,0.6)] transition-transform duration-500 ease-[cubic-bezier(.2,.8,.2,1)] motion-reduce:transition-none ${open ? "translate-x-0" : "translate-x-full"}`}
           data-testid="basket-drawer"
         >
@@ -115,13 +112,11 @@ export function BasketButton({ className, icon }: { className: string; icon: Rea
 function AddedSheet({
   item,
   count,
-  total,
   goRef,
   onClose,
 }: {
   item: BasketItem
   count: number
-  total: number
   goRef: React.RefObject<HTMLAnchorElement | null>
   onClose: () => void
 }) {
@@ -134,7 +129,7 @@ function AddedSheet({
         className="relative w-full border-t-2 border-[#C6B849] bg-[#F3EFE7] px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-[var(--navy)] shadow-[0_-20px_50px_-20px_rgba(11,19,50,0.5)] motion-safe:animate-[ochre-rise_.35s_cubic-bezier(.2,.8,.2,1)] md:max-w-[400px] md:border md:border-[#C6B849]/70"
       >
         <div className="flex items-center justify-between">
-          <p className="font-mono text-[10px] tracking-[0.24em] text-[var(--gold-ink)] uppercase">In your basket</p>
+          <p className="font-mono text-[10px] tracking-[0.24em] text-[#8A7E2B] uppercase">In your basket</p>
           <button type="button" onClick={onClose} className="-mr-2 min-h-11 min-w-11 text-xl" aria-label="Close">
             ×
           </button>
@@ -143,7 +138,7 @@ function AddedSheet({
           <div className="aspect-[4/5] w-16 shrink-0 overflow-hidden bg-[var(--navy)]">
             {item.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img {...artworkSources(item.image)} alt="" sizes="64px" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+              <img src={item.image} alt="" className="h-full w-full object-cover" />
             ) : null}
           </div>
           <div className="min-w-0 flex-1">
@@ -158,8 +153,8 @@ function AddedSheet({
           </div>
           <p className="font-display text-lg whitespace-nowrap">{formatPrice(item.pricePence)}</p>
         </div>
-        <Link ref={goRef} href={CHECKOUT} onClick={onClose} className="btn-foil mt-5 flex w-full justify-center" data-testid="added-checkout">
-          Checkout · {formatPrice(total)}
+        <Link ref={goRef} href={checkoutHref(item)} onClick={onClose} className="btn-foil mt-5 flex w-full justify-center" data-testid="added-checkout">
+          Checkout · {formatPrice(item.pricePence)}
         </Link>
         <div className="mt-1 flex items-center justify-between">
           <button type="button" onClick={onClose} className="min-h-11 text-[11px] tracking-[0.18em] uppercase underline underline-offset-4" data-testid="added-stay">

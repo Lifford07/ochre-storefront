@@ -18,6 +18,7 @@ import { DeliveryNote } from "@/components/checkout/delivery-note"
 import type { PrintSpec, StoredOrder } from "@/lib/order-types"
 import { renderPrintFile } from "@/lib/render-print"
 import { COUNTRIES, parseContact } from "@/lib/shipping"
+import { PUBLIC_SITE } from "@/lib/public-site"
 
 if (typeof window !== "undefined") {
   const target = window as Window & { Buffer?: typeof Buffer }
@@ -443,21 +444,7 @@ function WalletShell({
   )
 }
 
-const noop = () => undefined
-
-/** What the USDC box needs: a single order or a whole basket. */
-export type PayTarget = Pick<StoredOrder, "id" | "payUrl" | "usdcAmount" | "pricePence" | "recipient" | "mint" | "reference" | "memo" | "status" | "viewToken">
-
-/** The USDC box for a basket: same QR, wallet links and polling as a single order. */
-export function UsdcPay({ target, cluster }: { target: PayTarget; cluster: StoredOrder["cluster"] }) {
-  return (
-    <WalletShell cluster={cluster}>
-      <Payment order={target as StoredOrder} onPaid={noop} kind="basket" />
-    </WalletShell>
-  )
-}
-
-function Payment({ order, onPaid, kind = "order" }: { order: StoredOrder; onPaid: (order: StoredOrder) => void; kind?: "order" | "basket" }) {
+function Payment({ order, onPaid }: { order: StoredOrder; onPaid: (order: StoredOrder) => void }) {
   const router = useRouter()
   const { connection } = useConnection()
   const { publicKey, sendTransaction, connected } = useWallet()
@@ -487,17 +474,15 @@ function Payment({ order, onPaid, kind = "order" }: { order: StoredOrder; onPaid
       let step = 0
       while (!stop && elapsed < 15 * 60 * 1000) {
         try {
-          const response = await fetch(`/api/${kind === "basket" ? "baskets" : "orders"}/${order.id}/confirm`, { method: "POST" })
-          const body = (await response.json()) as { found?: boolean; order?: StoredOrder; basket?: StoredOrder; error?: string }
-          const seen = body.order ?? body.basket
-          if (seen?.status === "paid, awaiting Ochré check") {
-            const settled = { ...order, ...seen }
-            setPaid(settled)
-            onPaid(settled)
+          const response = await fetch(`/api/orders/${order.id}/confirm`, { method: "POST" })
+          const body = (await response.json()) as { found?: boolean; order?: StoredOrder; error?: string }
+          if (body.order?.status === "paid, awaiting Ochré check") {
+            setPaid(body.order)
+            onPaid(body.order)
             setWaiting(false)
             sessionStorage.removeItem("ochre-open-order")
-            const token = settled.viewToken ? `?t=${settled.viewToken}` : ""
-            router.push(`/${kind === "basket" ? "baskets" : "orders"}/${order.id}${token}`)
+            const token = body.order.viewToken ? `?t=${body.order.viewToken}` : ""
+            router.push(`/orders/${order.id}${token}`)
             return
           }
           if (response.status === 429) setError("Checking a little less often.")
@@ -515,7 +500,7 @@ function Payment({ order, onPaid, kind = "order" }: { order: StoredOrder; onPaid
     return () => {
       stop = true
     }
-  }, [order, kind, onPaid, paid, router])
+  }, [order.id, onPaid, paid, router])
 
   async function payWithWallet() {
     if (!publicKey) {
@@ -541,7 +526,7 @@ function Payment({ order, onPaid, kind = "order" }: { order: StoredOrder; onPaid
     }
   }
 
-  const origin = typeof window === "undefined" ? "https://ochre-storefront.vercel.app" : window.location.origin
+  const origin = typeof window === "undefined" ? PUBLIC_SITE : window.location.origin
   const phantom = `https://phantom.app/ul/v1/browse/${encodeURIComponent(order.payUrl)}?ref=${encodeURIComponent(origin)}`
   const solflare = `https://solflare.com/ul/v1/browse/${encodeURIComponent(order.payUrl)}?ref=${encodeURIComponent(origin)}`
 

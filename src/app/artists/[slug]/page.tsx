@@ -3,10 +3,8 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { WorkImage } from "@/components/art/motif"
 import { Endband } from "@/components/brand/mark"
-import { WallCaption } from "@/components/gallery/wall-label"
 import { SiteFooter, SiteHeader } from "@/components/shell/site-chrome"
 import { artistBySlug, artists, worksByArtist } from "@/config/works"
-import { wallFacts } from "@/lib/caption"
 
 export function generateStaticParams() {
   return artists.map((artist) => ({ slug: artist.slug }))
@@ -38,28 +36,24 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
               </h1>
               <p className="mt-3 max-w-xl text-[var(--porcelain)]/80">{artist.line}</p>
               <p className="mt-4 font-mono text-[11px] tracking-[0.14em] uppercase">
-                {list.length} works · {list.reduce((sum, work) => sum + work.editionSize, 0)} in edition
+                {list.length} works · {list.reduce((sum, work) => sum + (work.editionSize ?? 0), 0)} in edition
               </p>
             </div>
           </div>
         </section>
         <section className="mx-auto max-w-[1440px] px-5 py-12 md:px-12">
           <h2 className="font-display text-4xl">Works in numbered editions.</h2>
-          <ul className="mt-14 grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
-            {list.map((work, index) => (
+          <ul className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+            {list.map((work) => (
               <li key={work.slug}>
-                <Link href={`/collection/${work.slug}`} className="block">
-                  <div className="plate-frame aspect-[4/5]">
-                    <WorkImage
-                      motif={work.motif}
-                      image={work.image}
-                      title={work.title}
-                      priority={index === 0}
-                      sizes="(min-width: 1024px) 33vw, 92vw"
-                    />
+                <Link href={`/collection/${work.slug}`} className="art-card block">
+                  <div className="aspect-[4/5] bg-[var(--bone)] shadow-[var(--shadow-art)]">
+                    <WorkImage motif={work.motif} image={work.image} title={work.title} />
                   </div>
-                  <h3 className="font-display mt-6 text-3xl italic">{work.title}</h3>
-                  <WallCaption facts={wallFacts(work)} className="mt-4" />
+                  <h3 className="font-display mt-4 text-2xl italic">{work.title}</h3>
+                  <p className="mt-2 font-mono text-[11px] tracking-[0.12em] text-[var(--gold-ink)] uppercase">
+                    {work.editionSize ? `Edition of ${work.editionSize}` : "Made to order"}
+                  </p>
                 </Link>
               </li>
             ))}

@@ -4,20 +4,20 @@ import { Endband } from "@/components/brand/mark"
 import { WorkStudio } from "@/components/collection/work-studio"
 import { JsonLd } from "@/components/seo/json-ld"
 import { SiteFooter, SiteHeader } from "@/components/shell/site-chrome"
-import { workBySlug, works } from "@/config/works"
+import { isListed, listedWorks, workBySlug } from "@/config/works"
 import { countPaid } from "@/lib/orders-store"
 import { ordersAvailable } from "@/lib/storage-mode"
 import { absoluteUrl } from "@/lib/site"
 import { breadcrumbJsonLd, workJsonLd } from "@/lib/structured-data"
 
 export function generateStaticParams() {
-  return works.map((work) => ({ slug: work.slug }))
+  return listedWorks().map((work) => ({ slug: work.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
   const work = workBySlug(slug)
-  if (!work) return { title: "Work — OCHRÉ" }
+  if (!work || !isListed(work)) return { title: "Work — OCHRÉ" }
 
   return {
     title: `${work.title} — OCHRÉ`,
@@ -38,7 +38,7 @@ export const dynamic = "force-dynamic"
 export default async function WorkPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const work = workBySlug(slug)
-  if (!work) notFound()
+  if (!work || !isListed(work)) notFound()
   let taken = 0
   let countKnown = false
   if (ordersAvailable()) {
@@ -50,7 +50,7 @@ export default async function WorkPage({ params }: { params: Promise<{ slug: str
     }
   }
 
-  const soldOut = countKnown && taken >= work.editionSize
+  const soldOut = countKnown && work.editionSize != null && taken >= work.editionSize
 
   return (
     <>

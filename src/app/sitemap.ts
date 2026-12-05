@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next"
-import { works } from "@/config/works"
+import { listedWorks } from "@/config/works"
 import { GALLERY_PIECES } from "@/lib/jewellery/pieces"
 import { listPassports } from "@/lib/passports-store"
 import { absoluteUrl } from "@/lib/site"
@@ -16,6 +16,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: Entry[] = [
     { path: "/", priority: 1, changeFrequency: "weekly" },
+    { path: "/about", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/studio", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/salon", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/atelier", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/character", priority: 0.7, changeFrequency: "monthly" },
     { path: "/collection", priority: 0.9, changeFrequency: "weekly" },
     { path: "/jewellery", priority: 0.9, changeFrequency: "weekly" },
     { path: "/verre-eglomise", priority: 0.8, changeFrequency: "monthly" },
@@ -28,7 +33,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
     { path: "/returns", priority: 0.3, changeFrequency: "yearly" },
     { path: "/shipping", priority: 0.3, changeFrequency: "yearly" },
-    ...works.map((work) => ({
+    ...listedWorks().map((work) => ({
       path: `/collection/${work.slug}`,
       priority: 0.8,
       changeFrequency: "weekly" as const,

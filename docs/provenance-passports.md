@@ -31,7 +31,7 @@ The public page is live at `/p/<id>` as soon as it is saved, including while it 
 
 - Film: an `https` address ending in `.mp4` or `.webm`, plus a poster image. The page shows the poster first. The film file loads only after someone presses play.
 - A YouTube or Vimeo page is stored as a link. The passport does not embed a player.
-- Photos: an `https` address, or a path already on this site such as `/fela-the-goat.webp`. They load when the reader reaches them.
+- Photos: an `https` address, or a path already on this site such as `/home/imole-1024.webp`. They load when the reader reaches them.
 - Leave **Placeholder** ticked, and leave the address empty, until the file exists.
 
 ## Holder
@@ -60,7 +60,7 @@ There is no form for a customer to transfer a piece themselves. Anyone on the in
 
 On the passport, **Download QR** saves a PNG. The same control is on the desk. The code points at the passport URL, with high error correction so a small print still scans. It is dark on a cream ground. Do not invert it.
 
-Set `PASSPORT_ORIGIN` to the public site before you print a tag or write an NFC tag, for example `https://ochre-storefront.vercel.app`. While you are only checking the page on your own computer, leave it unset and the code uses the address you have open.
+Set `PASSPORT_ORIGIN` to the public site before you print a tag or write an NFC tag: `https://www.ochrestore.co.uk`. While you are only checking the page on your own computer, leave it unset and the code uses the address you have open.
 
 An NFC tag stores the same URL as a web address (a URI record). Any tag-writer app can do that. This site does not write the tag: iPhone cannot write NFC from the browser. The phone, tapping the tag, opens the passport.
 

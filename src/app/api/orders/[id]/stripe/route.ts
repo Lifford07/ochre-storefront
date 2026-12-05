@@ -1,4 +1,5 @@
 import { getOrder, saveOrder } from "@/lib/orders-store"
+import { PUBLIC_SITE } from "@/lib/public-site"
 import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit"
 import { stripe, stripeReady, type CheckoutSession } from "@/lib/stripe"
 
@@ -7,7 +8,7 @@ export const dynamic = "force-dynamic"
 function origin(request: Request) {
   const host = request.headers.get("x-forwarded-host") || request.headers.get("host")
   const proto = request.headers.get("x-forwarded-proto") || "https"
-  return host ? `${proto}://${host}` : "https://ochre-storefront.vercel.app"
+  return host ? `${proto}://${host}` : PUBLIC_SITE
 }
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -18,7 +19,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const order = await getOrder(id)
   if (!order || !t || order.viewToken !== t) return Response.json({ error: "Order not found." }, { status: 404 })
   if (order.status === "paid, awaiting Ochré check") return Response.json({ error: "This order is already paid." }, { status: 409 })
-  if (order.basketId) return Response.json({ error: "This piece is paid through its basket." }, { status: 409 })
   const base = origin(request)
   const name = `${order.artworkTitle ?? "Your image"} · ${order.materialName}, ${order.sizeName}`
   try {

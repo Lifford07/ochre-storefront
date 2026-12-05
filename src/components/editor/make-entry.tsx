@@ -3,13 +3,14 @@
 import { useMemo, useState } from "react"
 import { DeliveryNote } from "@/components/checkout/delivery-note"
 import { formatPrice, priceFor, sizesFor, type MaterialId } from "@/config/catalogue"
-import { hiddenSizeCount, visibleSizes } from "@/lib/size-window"
 
 const MATERIALS: { id: MaterialId; label: string; line: string }[] = [
   { id: "real-glass", label: "Real glass", line: "Printed behind real glass. Deep colour, quiet sheen." },
   { id: "acrylic", label: "Acrylic glass", line: "Fine-art acrylic. Crisp, luminous, gallery finish." },
   { id: "canvas", label: "Canvas", line: "Stretched canvas with a soft woven texture." },
 ]
+
+const VISIBLE = 6
 
 export function MakeEntry({ onStart }: { onStart: (choice: { materialId: MaterialId; sizeId: string; orientation: "portrait" | "landscape" }) => void }) {
   const [materialId, setMaterialId] = useState<MaterialId>("real-glass")
@@ -27,9 +28,7 @@ export function MakeEntry({ onStart }: { onStart: (choice: { materialId: Materia
   }, [materialId])
   const [sizeId, setSizeId] = useState<string | null>(null)
   const selected = rows.find((row) => row.size.id === sizeId) ?? rows[0]
-  const selectedIndex = Math.max(0, rows.findIndex((row) => row.size.id === selected?.size.id))
-  const shown = visibleSizes(rows, selectedIndex, more)
-  const hidden = hiddenSizeCount(rows.length, false)
+  const shown = more ? rows : rows.slice(0, VISIBLE)
   const material = MATERIALS.find((m) => m.id === materialId)!
 
   return (
@@ -52,9 +51,9 @@ export function MakeEntry({ onStart }: { onStart: (choice: { materialId: Materia
         <div className="flex flex-col justify-center px-5 py-10 md:px-12 md:py-14">
           <p className="eyebrow text-[var(--gold-ink)]">Made to order · numbered</p>
           <h1 className="font-display mt-3 text-4xl leading-[1.05] md:text-6xl">
-            Wall art, <span className="italic text-[var(--gold-ink)]">made to order.</span>
+            Commission <span className="italic text-[var(--gold-ink)]">a piece.</span>
           </h1>
-          <p className="mt-4 max-w-md text-[var(--navy)]/75">Choose your material and size, then upload your image.</p>
+          <p className="mt-4 max-w-md text-[var(--navy)]/75">Choose a material and a size, then bring the image. One object, made to order.</p>
           <div className="mt-6 h-px w-16 bg-[#C6B849]" />
 
           <label className="mt-7 block">
@@ -102,9 +101,9 @@ export function MakeEntry({ onStart }: { onStart: (choice: { materialId: Materia
                 )
               })}
             </ul>
-            {hidden > 0 ? (
-              <button type="button" onClick={() => setMore((v) => !v)} className="mt-3 inline-flex min-h-11 items-center text-sm text-[var(--gold-ink)] underline underline-offset-4">
-                {more ? "Fewer formats" : `More formats (${hidden})`}
+            {rows.length > VISIBLE ? (
+              <button type="button" onClick={() => setMore((v) => !v)} className="mt-3 text-sm text-[var(--gold-ink)] underline underline-offset-4">
+                {more ? "Fewer formats" : `More formats (${rows.length - VISIBLE})`}
               </button>
             ) : null}
             <DeliveryNote materialId={materialId} className="mt-4" />
